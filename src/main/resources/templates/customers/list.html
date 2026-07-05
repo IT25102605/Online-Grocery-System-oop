@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Customers — FreshCart Admin</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav}"></nav>
+<div class="admin-layout">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<main class="admin-main">
+    <div class="flex-row mb2">
+        <div class="page-hdr" style="margin-bottom:0"><h1><i data-lucide="users" class="page-icon"></i> Customers</h1><p class="sub">Manage registered customers</p></div>
+        <a href="/customers/register" class="btn btn-p"><i data-lucide="user-plus" class="btn-icon"></i> Register</a>
+    </div>
+    <div class="tbl-wrap fade-in"><table class="dt">
+        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Address</th><th>Phone</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${customers}">
+            <td><span class="mono" th:text="${c.userId}"></span></td>
+            <td><strong th:text="${c.name}"></strong></td>
+            <td th:text="${c.email}"></td><td th:text="${c.address}"></td><td th:text="${c.phone}"></td>
+            <td><div class="tbl-actions">
+                <a th:href="@{|/customers/${c.userId}/edit|}" class="btn btn-s btn-sm"><i data-lucide="pencil" class="btn-icon"></i>Edit</a>
+                <a th:href="@{|/cart/${c.userId}|}" class="btn btn-o btn-sm"><i data-lucide="shopping-cart" class="btn-icon"></i>Cart</a>
+                <a th:href="@{|/orders/customer/${c.userId}|}" class="btn btn-s btn-sm"><i data-lucide="clipboard-list" class="btn-icon"></i>Orders</a>
+                <form th:action="@{|/customers/${c.userId}/delete|}" method="post" class="inline" th:attr="onsubmit=|return confirm('Are you sure you want to delete customer ${c.name}?')|"><button type="submit" class="btn btn-d btn-sm"><i data-lucide="trash-2" class="btn-icon"></i>Delete</button></form>
+            </div></td>
+        </tr></tbody>
+    </table></div>
+</main></div>
+<div th:replace="~{fragments/layout :: lucideScript}"></div>
+</body></html>

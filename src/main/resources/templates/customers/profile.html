@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>My Profile — FreshCart</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<nav class="nav"><div class="nav-inner">
+    <a href="/" class="nav-brand"><i data-lucide="shopping-cart" class="brand-icon"></i><span>FreshCart</span></a>
+    <div class="nav-links"><a href="/">Shop</a><a href="/customers/profile" class="active">My Profile</a><a th:href="@{|/cart/${customer.userId}|}"><i data-lucide="shopping-cart" style="width:14px;height:14px;margin-right:3px;vertical-align:-2px"></i> Cart</a><a th:href="@{|/orders/customer/${customer.userId}|}">My Orders</a><a href="/logout" class="btn btn-s btn-sm">Logout</a></div>
+</div></nav>
+<div class="wrap">
+    <div class="prof-hdr fade-in">
+        <div class="prof-ava" th:text="${#strings.substring(customer.name,0,1)}">C</div>
+        <div class="prof-info"><h1>Welcome, <span th:text="${customer.name}"></span></h1>
+            <p class="role"><i data-lucide="user" style="width:14px;height:14px;vertical-align:-2px;margin-right:3px"></i> <span th:text="${customer.roleLabel}"></span></p></div>
+    </div>
+    <div class="prof-grid mb3 fade-in">
+        <div class="prof-item"><div class="lbl">User ID</div><div class="val mono" th:text="${customer.userId}"></div></div>
+        <div class="prof-item"><div class="lbl">Email</div><div class="val" th:text="${customer.email}"></div></div>
+        <div class="prof-item"><div class="lbl">Address</div><div class="val" th:text="${customer.address}"></div></div>
+        <div class="prof-item"><div class="lbl">Phone</div><div class="val" th:text="${customer.phone}"></div></div>
+    </div>
+    <div class="flex gap-m" style="flex-wrap:wrap">
+        <a th:href="@{|/cart/${customer.userId}|}" class="btn btn-p btn-lg"><i data-lucide="shopping-cart" class="btn-icon"></i> My Cart</a>
+        <a th:href="@{|/orders/customer/${customer.userId}|}" class="btn btn-o btn-lg"><i data-lucide="clipboard-list" class="btn-icon"></i> My Orders</a>
+        <a href="/customers/profile/edit" class="btn btn-s btn-lg"><i data-lucide="pencil" class="btn-icon"></i> Edit Profile</a>
+    </div>
+</div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+</body></html>

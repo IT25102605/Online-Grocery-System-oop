@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Orders — FreshCart</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+
+<!-- ADMIN VIEW: with sidebar -->
+<th:block th:if="${isAdmin}">
+<nav th:replace="~{fragments/layout :: adminNav}"></nav>
+<div class="admin-layout">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<main class="admin-main">
+    <div class="page-hdr"><h1><i data-lucide="clipboard-list" class="page-icon"></i> Orders <span th:if="${customer != null}">for <span th:text="${customer.name}"></span></span></h1><p class="sub">View placed orders</p></div>
+    <div class="tbl-wrap fade-in"><table class="dt">
+        <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Total (LKR)</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${orders}">
+            <td><span class="mono fw6" th:text="${o.orderId}"></span></td>
+            <td th:text="${o.customer.name}"></td>
+            <td class="muted sm" th:text="${o.date}"></td>
+            <td><strong th:text="${#numbers.formatDecimal(o.totalAmount,1,2)}"></strong></td>
+            <td><div class="tbl-actions">
+                <a th:href="@{|/orders/${o.orderId}|}" class="btn btn-o btn-sm"><i data-lucide="eye" class="btn-icon"></i>View</a>
+                <form th:action="@{|/orders/${o.orderId}/delete|}" method="post" class="inline"><button type="submit" class="btn btn-d btn-sm"><i data-lucide="trash-2" class="btn-icon"></i>Delete</button></form>
+            </div></td>
+        </tr></tbody>
+    </table></div>
+</main></div>
+<div th:replace="~{fragments/layout :: lucideScript}"></div>
+</th:block>
+
+<!-- CUSTOMER VIEW: no sidebar, store layout -->
+<th:block th:unless="${isAdmin}">
+<nav class="nav"><div class="nav-inner">
+    <a href="/" class="nav-brand"><i data-lucide="shopping-cart" class="brand-icon"></i><span>FreshCart</span></a>
+    <div class="nav-links">
+        <a href="/">Shop</a>
+        <a th:href="@{|/orders/customer/${userId}|}" class="active">My Orders</a>
+        <span th:if="${isLoggedIn}" class="muted sm" th:text="|Hi, ${userName}|"></span>
+        <a th:if="${isLoggedIn}" href="/logout" class="btn btn-s btn-sm">Logout</a>
+    </div>
+</div></nav>
+<div class="wrap">
+    <div class="crumb"><a href="/">Home</a><span>/</span><span>My Orders</span></div>
+    <div class="page-hdr"><h1><i data-lucide="clipboard-list" class="page-icon"></i> My Orders</h1><p class="sub">Your order history</p></div>
+    <div th:if="${orders != null and !orders.isEmpty()}" class="tbl-wrap fade-in"><table class="dt">
+        <thead><tr><th>Order ID</th><th>Date</th><th>Total (LKR)</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="o : ${orders}">
+            <td><span class="mono fw6" th:text="${o.orderId}"></span></td>
+            <td class="muted sm" th:text="${o.date}"></td>
+            <td><strong>LKR <span th:text="${#numbers.formatDecimal(o.totalAmount,1,2)}"></span></strong></td>
+            <td><a th:href="@{|/orders/${o.orderId}|}" class="btn btn-o btn-sm"><i data-lucide="eye" class="btn-icon"></i>View</a></td>
+        </tr></tbody>
+    </table></div>
+    <div th:if="${orders == null or orders.isEmpty()}" class="empty fade-in"><div class="icon"><i data-lucide="clipboard-list" style="width:48px;height:48px;opacity:.4"></i></div><p>No orders yet. <a href="/">Start shopping!</a></p></div>
+</div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+</th:block>
+
+</body></html>

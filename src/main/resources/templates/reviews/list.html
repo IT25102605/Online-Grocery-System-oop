@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Reviews — FreshCart Admin</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav}"></nav>
+<div class="admin-layout">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<main class="admin-main">
+    <div class="flex-row mb2">
+        <div class="page-hdr" style="margin-bottom:0"><h1><i data-lucide="star" class="page-icon"></i> Reviews <span th:if="${product != null}">for <span th:text="${product.name}"></span></span></h1><p class="sub">Customer ratings and feedback</p></div>
+        <a href="/reviews/add" class="btn btn-p"><i data-lucide="plus" class="btn-icon"></i> Add Review</a>
+    </div>
+    <div class="tbl-wrap fade-in"><table class="dt">
+        <thead><tr><th>Product</th><th>Customer</th><th>Rating</th><th>Comment</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${reviews}">
+            <td><strong th:text="${r.product.name}"></strong></td>
+            <td th:text="${r.customer.name}"></td>
+            <td><span class="stars" th:text="${r.rating}"></span><span class="muted sm"> /5</span></td>
+            <td th:text="${r.comment}"></td>
+            <td class="muted sm" th:text="${r.createdAt}"></td>
+            <td><div class="tbl-actions">
+                <a th:href="@{|/reviews/${r.reviewId}/edit|}" class="btn btn-s btn-sm"><i data-lucide="pencil" class="btn-icon"></i>Edit</a>
+                <form th:action="@{|/reviews/${r.reviewId}/delete|}" method="post" class="inline"><button type="submit" class="btn btn-d btn-sm"><i data-lucide="trash-2" class="btn-icon"></i>Delete</button></form>
+            </div></td>
+        </tr></tbody>
+    </table></div>
+</main></div>
+<div th:replace="~{fragments/layout :: lucideScript}"></div>
+</body></html>

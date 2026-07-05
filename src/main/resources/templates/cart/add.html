@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Add to Cart — FreshCart</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<nav class="nav"><div class="nav-inner"><a href="/" class="nav-brand"><i>🛒</i><span>FreshCart</span></a><div class="nav-links"><a href="/">Shop</a><a th:href="@{|/cart/${customerId}|}">Cart</a></div></div></nav>
+<div class="auth-wrap"><div class="auth-card card fade-in" style="max-width:500px"><div class="card-body">
+    <div class="auth-hdr"><h1>Add to Cart</h1><p>Select a product and quantity</p></div>
+    <div th:if="${error}" class="alert alert-err">⚠️ <span th:text="${error}"></span></div>
+    <form th:action="@{|/cart/${customerId}/add|}" method="post">
+        <div class="fg"><label class="fl">Product</label>
+            <select name="productId" class="fs" required>
+                <option th:each="p : ${products}" th:value="${p.productId}" th:text="|${p.name} — LKR ${#numbers.formatDecimal(p.price,1,2)}|"></option>
+            </select></div>
+        <div class="fg"><label class="fl">Quantity</label><input name="qty" type="number" min="1" value="1" class="fi" required></div>
+        <div class="flex gap-s"><button type="submit" class="btn btn-p btn-lg" style="flex:1">Add to Cart</button><a th:href="@{|/cart/${customerId}|}" class="btn btn-s btn-lg">Back</a></div>
+    </form>
+</div></div></div></body></html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admin Dashboard — FreshCart</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav}"></nav>
+<div class="admin-layout">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<main class="admin-main">
+    <div class="page-hdr fade-in"><h1><i data-lucide="bar-chart-3" class="page-icon"></i> Dashboard</h1><p class="sub" th:text="|Welcome back, ${userName}|">Welcome</p></div>
+    <div class="feat-grid fade-in">
+        <a href="/products" class="feat-card"><div class="ic ic-a"><i data-lucide="package" class="feat-icon"></i></div><h3>Manage Products</h3><p>View, add, edit or remove products and stock.</p></a>
+        <a href="/products/add" class="feat-card"><div class="ic ic-g"><i data-lucide="plus-circle" class="feat-icon"></i></div><h3>Add Product</h3><p>Add a new item to the catalog.</p></a>
+        <a href="/customers" class="feat-card"><div class="ic ic-c"><i data-lucide="users" class="feat-icon"></i></div><h3>Manage Customers</h3><p>View and manage customer accounts.</p></a>
+        <a href="/admins" class="feat-card"><div class="ic ic-b"><i data-lucide="shield" class="feat-icon"></i></div><h3>Manage Admins</h3><p>View and manage admin accounts.</p></a>
+        <a href="/orders" class="feat-card"><div class="ic ic-p"><i data-lucide="clipboard-list" class="feat-icon"></i></div><h3>Manage Orders</h3><p>View all customer orders and summaries.</p></a>
+        <a href="/reviews" class="feat-card"><div class="ic ic-r"><i data-lucide="star" class="feat-icon"></i></div><h3>Manage Reviews</h3><p>View all product reviews.</p></a>
+        <a href="/" class="feat-card"><div class="ic ic-g"><i data-lucide="store" class="feat-icon"></i></div><h3>View Store</h3><p>See the store as customers see it.</p></a>
+    </div>
+</main>
+</div>
+<div th:replace="~{fragments/layout :: lucideScript}"></div>
+</body></html>

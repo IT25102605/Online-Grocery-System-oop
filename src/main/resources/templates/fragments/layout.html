@@ -1,0 +1,36 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- Admin Sidebar Fragment -->
+<aside th:fragment="sidebar" class="sidebar">
+    <div class="sb-brand"><i data-lucide="shield-check" class="sb-icon"></i> Admin Panel</div>
+    <nav class="sb-nav">
+        <a href="/admin" class="sb-link"><i data-lucide="layout-dashboard" class="sb-icon"></i> Dashboard</a>
+        <a href="/products" class="sb-link"><i data-lucide="package" class="sb-icon"></i> Products</a>
+        <a href="/customers" class="sb-link"><i data-lucide="users" class="sb-icon"></i> Customers</a>
+        <a href="/admins" class="sb-link"><i data-lucide="shield" class="sb-icon"></i> Admins</a>
+        <a href="/orders" class="sb-link"><i data-lucide="clipboard-list" class="sb-icon"></i> Orders</a>
+        <a href="/reviews" class="sb-link"><i data-lucide="star" class="sb-icon"></i> Reviews</a>
+    </nav>
+    <div class="sb-foot">
+        <a href="/" class="sb-link"><i data-lucide="store" class="sb-icon"></i> Back to Store</a>
+        <a href="/logout" class="sb-link sb-logout"><i data-lucide="log-out" class="sb-icon"></i> Logout</a>
+    </div>
+</aside>
+
+<!-- Admin Top Nav Fragment -->
+<nav th:fragment="adminNav" class="nav admin-nav">
+    <div class="nav-inner">
+        <a href="/" class="nav-brand"><i data-lucide="shopping-cart" class="brand-icon"></i><span>FreshCart</span></a>
+        <div class="nav-links">
+            <a href="/"><i data-lucide="store" style="width:15px;height:15px;margin-right:4px;vertical-align:-2px"></i>Store</a>
+            <span class="muted sm" th:text="|Admin: ${userName}|"></span>
+            <a href="/logout" class="btn btn-s btn-sm"><i data-lucide="log-out" style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"></i>Logout</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Lucide Icons Init Script (include in pages) -->
+<div th:fragment="lucideScript">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script>lucide.createIcons();</script>
+</div>
+</html>

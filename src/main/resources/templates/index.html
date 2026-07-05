@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>FreshCart — Online Grocery Store</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="/" class="nav-brand"><i data-lucide="shopping-cart"
+                    class="brand-icon"></i><span>FreshCart</span></a>
+            <div class="nav-links">
+                <a href="/" class="active">Shop</a>
+                <a th:if="${isCustomer}" href="/customers/profile">My Profile</a>
+                <a th:if="${isCustomer}" th:href="@{|/orders/customer/${userId}|}">My Orders</a>
+                <a th:if="${isAdmin}" href="/admin" class="btn btn-o btn-sm"><i data-lucide="shield"
+                        style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"></i> Admin Panel</a>
+                <th:block th:if="${isCustomer}">
+                    <a href="javascript:void(0)" onclick="toggleCart()" class="btn btn-s btn-sm cart-btn"
+                        id="cartToggleBtn"><i data-lucide="shopping-cart"
+                            style="width:14px;height:14px;margin-right:4px;vertical-align:-2px"></i> Cart
+                        <span th:if="${cart != null and !cart.items.isEmpty()}" class="cart-badge" id="cartBadge"
+                            th:text="${cart.items.size()}"></span>
+                    </a>
+                </th:block>
+                <span th:if="${isLoggedIn}" class="muted sm" th:text="|Hi, ${userName}|"></span>
+                <a th:if="${isLoggedIn}" href="/logout" class="btn btn-s btn-sm">Logout</a>
+                <a th:unless="${isLoggedIn}" href="/login" class="btn btn-s btn-sm" style="background:#e8ede9">Log
+                    in</a>
+                <a th:unless="${isLoggedIn}" href="/customers/register" class="btn btn-p btn-sm">Explore Products</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cart Side Panel -->
+    <div th:if="${isCustomer}" id="cartOverlay" class="cart-overlay" onclick="toggleCart()"></div>
+    <div th:if="${isCustomer}" id="cartPanel" class="cart-panel">
+        <div class="cart-panel-hdr">
+            <h3><i data-lucide="shopping-cart" style="width:18px;height:18px;margin-right:6px;vertical-align:-3px"></i>
+                Your Cart</h3>
+            <button class="cart-close" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-panel-body" id="cartBody">
+            <div th:if="${cart != null and !cart.items.isEmpty()}">
+                <div th:each="i : ${cart.items}" class="cart-item">
+                    <div class="ci-left">
+                        <div class="ci-name" th:text="${i.product.name}"></div>
+                        <div class="ci-qty-row">
+                            <button class="qty-btn" onclick="cartAction(this,'update','-1')"
+                                th:data-pid="${i.product.productId}">−</button>
+                            <span class="ci-qty" th:text="${i.quantity}"></span>
+                            <button class="qty-btn" onclick="cartAction(this,'update','+1')"
+                                th:data-pid="${i.product.productId}">+</button>
+                            <span class="ci-unit">× LKR <span
+                                    th:text="${#numbers.formatDecimal(i.product.price,1,2)}"></span></span>
+                        </div>
+                    </div>
+                    <div class="ci-right">
+                        <div class="ci-price">LKR <span th:text="${#numbers.formatDecimal(i.lineTotal,1,2)}"></span>
+                        </div>
+                        <button class="ci-remove" onclick="cartAction(this,'remove')"
+                            th:data-pid="${i.product.productId}">✕</button>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${cart == null or cart.items.isEmpty()}" class="empty" style="padding:2rem 0" id="cartEmpty">
+                <div class="icon"><i data-lucide="shopping-cart" style="width:40px;height:40px;opacity:.4"></i></div>
+                <p class="sm">Your cart is empty</p>
+            </div>
+        </div>
+        <div th:if="${cart != null and !cart.items.isEmpty()}" class="cart-panel-foot" id="cartFoot">
+            <div class="cp-total"><span class="fw6">Total</span><span class="amt" id="cartTotalAmt">LKR <span
+                        th:text="${#numbers.formatDecimal(cartTotal,1,2)}"></span></span></div>
+            <a th:href="@{|/orders/place/${userId}|}" class="btn btn-p w-full"><i data-lucide="check"
+                    class="btn-icon"></i> Checkout</a>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <div class="hero fade-in hero-bg-img">
+            <div class="hero-content">
+                <h1>Freshness at<br>Your Fingertips</h1>
+                <p>Experience the convenience of modern grocery shopping. Browse our wide range of fresh produce and daily essentials, all in one place.</p>
+                <a href="#products" class="btn btn-p btn-lg" style="margin-top:1rem">Explore Products</a>
+            </div>
+        </div>
+        <div class="flex-row mb2" id="products">
+            <h2 style="font-size:1.15rem;font-weight:600"><i data-lucide="shopping-bag"
+                    style="width:20px;height:20px;vertical-align:-3px;margin-right:6px"></i> All Products</h2>
+        </div>
+        <div class="prod-grid fade-in">
+            <div th:each="p : ${products}" class="prod-card">
+                <img th:src="${p.imageUrl != null and !p.imageUrl.isEmpty()} ? ${p.imageUrl} : 'https://placehold.co/400x300/e2e8f0/94a3b8?text=No+Image'"
+                    th:alt="${p.name}">
+                <div class="info">
+                    <div class="name" th:text="${p.name}"></div>
+                    <div class="price">LKR <span th:text="${#numbers.formatDecimal(p.price,1,2)}"></span></div>
+                    <div class="meta">
+                        <span th:if="${p.quantity > 0}" style="color:#059669"><i data-lucide="check-circle-2"
+                                style="width:13px;height:13px;vertical-align:-2px"></i> In Stock (<span
+                                th:text="${p.quantity}"></span>)</span>
+                        <span th:if="${p.quantity == 0}" style="color:#ef4444"><i data-lucide="x-circle"
+                                style="width:13px;height:13px;vertical-align:-2px"></i> Out of Stock</span>
+                        <span th:if="${p.averageRating > 0}"> · <i data-lucide="star"
+                                style="width:13px;height:13px;vertical-align:-2px;color:#fbbf24;fill:#fbbf24"></i> <span
+                                th:text="${#numbers.formatDecimal(p.averageRating,1,1)}"></span></span>
+                    </div>
+                </div>
+                <div class="actions" style="display:flex;gap:8px">
+                    <form th:if="${isCustomer}" th:action="@{|/cart/${userId}/add|}" method="post"
+                        class="inline add-cart-form" style="flex:1">
+                        <input type="hidden" name="productId" th:value="${p.productId}">
+                        <input type="hidden" name="qty" value="1">
+                        <button type="submit" class="btn btn-p btn-sm w-full" th:disabled="${p.quantity == 0}"><i
+                                data-lucide="plus" class="btn-icon"></i> Add</button>
+                    </form>
+                    <button th:if="${isCustomer}" type="button" class="btn btn-o btn-sm" style="flex:1" th:attr="onclick=|openReviewModal('${p.productId}', '${p.name}')|"><i data-lucide="star" class="btn-icon"></i> Rate</button>
+                    <a th:unless="${isCustomer}" href="/login" class="btn btn-o btn-sm w-full">Login to Buy</a>
+                </div>
+            </div>
+        </div>
+        <div th:if="${#lists.isEmpty(products)}" class="empty">
+            <div class="icon"><i data-lucide="package" style="width:48px;height:48px;opacity:.4"></i></div>
+            <p>No products yet.</p>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div th:if="${isCustomer}" id="reviewOverlay" class="modal-overlay" onclick="closeReviewModal()"></div>
+    <div th:if="${isCustomer}" id="reviewModal" class="modal">
+        <div class="modal-hdr">
+            <h3><i data-lucide="star" style="width:18px;height:18px;margin-right:6px;vertical-align:-3px;color:#fbbf24;fill:#fbbf24"></i> Rate <span id="reviewProductName" style="margin-left:6px;font-weight:600;font-size:1rem;color:#475569"></span></h3>
+            <button type="button" class="modal-close" onclick="closeReviewModal()">✕</button>
+        </div>
+        <form action="/reviews/customer/add" method="post" class="modal-body">
+            <input type="hidden" name="customerId" th:value="${userId}">
+            <input type="hidden" name="productId" id="reviewProductId">
+            <div class="fg" style="margin-bottom: 1rem;">
+                <label class="fl">Rating (1-5 Stars)</label>
+                <div style="display: flex; gap: 8px; font-size: 2rem; color: #cbd5e1; cursor: pointer; user-select: none;" id="starRating">
+                    <span data-val="1">★</span><span data-val="2">★</span><span data-val="3">★</span><span data-val="4">★</span><span data-val="5">★</span>
+                </div>
+                <input type="hidden" name="rating" id="reviewRatingVal" required>
+            </div>
+            <div class="fg">
+                <label class="fl">Comment (Optional)</label>
+                <textarea name="comment" class="ft" rows="3" placeholder="What did you think about this product?"></textarea>
+            </div>
+            <button type="submit" class="btn btn-p w-full btn-lg" style="margin-top: 0.5rem;"><i data-lucide="send" class="btn-icon"></i> Submit Review</button>
+        </form>
+    </div>
+
+    <style>
+        .ci-left {
+            flex: 1;
+            min-width: 0
+        }
+
+        .ci-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px
+        }
+
+        .ci-qty-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px
+        }
+
+        .qty-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            border: 1.5px solid #e2e8f0;
+            background: #fff;
+            font-size: .9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .2s;
+            color: #1e293b;
+            font-weight: 600;
+            line-height: 1;
+            padding: 0
+        }
+
+        .qty-btn:hover {
+            border-color: #059669;
+            background: #ecfdf5;
+            color: #059669
+        }
+
+        .ci-qty {
+            font-weight: 600;
+            font-size: .88rem;
+            min-width: 18px;
+            text-align: center
+        }
+
+        .ci-unit {
+            font-size: .72rem;
+            color: #94a3b8
+        }
+
+        .ci-remove {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: .85rem;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: all .2s;
+            line-height: 1
+        }
+
+        .ci-remove:hover {
+            color: #ef4444;
+            background: #fef2f2
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9
+        }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(2px);
+            z-index: 100; opacity: 0; visibility: hidden; transition: all 0.3s ease;
+        }
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+        
+        .modal {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -45%);
+            background: #fff; border-radius: 12px; width: 90%; max-width: 420px;
+            z-index: 101; opacity: 0; visibility: hidden; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        .modal.open { opacity: 1; visibility: visible; transform: translate(-50%, -50%); }
+        .modal-hdr {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.25rem; border-bottom: 1px solid #f1f5f9;
+        }
+        .modal-hdr h3 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; color: #0f172a; }
+        .modal-close { background: none; border: none; font-size: 1.25rem; color: #94a3b8; cursor: pointer; transition: color 0.2s; padding: 0; line-height: 1; }
+        .modal-close:hover { color: #0f172a; }
+        .modal-body { padding: 1.25rem; }
+        #starRating span { transition: color 0.2s; }
+        #starRating span:hover ~ span { color: #cbd5e1 !important; }
+        #starRating:hover span { color: #fbbf24; }
+    </style>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script>
+        lucide.createIcons();
+        var userId = '[[${userId}]]';
+
+        function toggleCart() {
+            var p = document.getElementById('cartPanel'), o = document.getElementById('cartOverlay');
+            if (p) p.classList.toggle('open'); if (o) o.classList.toggle('open');
+        }
+        function openCart() {
+            var p = document.getElementById('cartPanel'), o = document.getElementById('cartOverlay');
+            if (p && !p.classList.contains('open')) { p.classList.add('open'); if (o) o.classList.add('open'); }
+        }
+
+        function refreshCartPanel() {
+            fetch('/', { redirect: 'manual' }).then(function (r) { return r.text() }).then(function (html) {
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                var nb = doc.getElementById('cartBody'), nf = doc.getElementById('cartFoot'), badge = doc.getElementById('cartBadge');
+                if (nb) document.getElementById('cartBody').innerHTML = nb.innerHTML;
+                var of = document.getElementById('cartFoot');
+                if (nf) {
+                    if (of) { of.innerHTML = nf.innerHTML; of.style.display = ''; }
+                    else { var d = document.createElement('div'); d.className = 'cart-panel-foot'; d.id = 'cartFoot'; d.innerHTML = nf.innerHTML; document.getElementById('cartPanel').appendChild(d); }
+                } else if (of) { of.remove(); }
+                var ob = document.getElementById('cartBadge');
+                if (badge) {
+                    if (ob) { ob.textContent = badge.textContent; }
+                    else { var s = document.createElement('span'); s.className = 'cart-badge'; s.id = 'cartBadge'; s.textContent = badge.textContent; document.getElementById('cartToggleBtn').appendChild(s); }
+                } else if (ob) { ob.remove(); }
+                lucide.createIcons();
+            });
+        }
+
+        // Cart action: update qty or remove
+        function cartAction(btn, action, delta) {
+            var pid = btn.getAttribute('data-pid');
+            var fd = new FormData();
+            fd.append('productId', pid);
+            var url;
+            if (action === 'remove') {
+                url = '/cart/' + userId + '/remove';
+            } else {
+                // Get current qty from sibling
+                var row = btn.closest('.ci-qty-row');
+                var qtyEl = row.querySelector('.ci-qty');
+                var newQty = parseInt(qtyEl.textContent) + (parseInt(delta));
+                if (newQty <= 0) { url = '/cart/' + userId + '/remove'; }
+                else { url = '/cart/' + userId + '/update'; fd.append('qty', '' + newQty); }
+            }
+            // Fade the item
+            var item = btn.closest('.cart-item');
+            if (item) item.style.opacity = '0.4';
+            fetch(url, { method: 'POST', body: fd, redirect: 'manual' }).then(function () { refreshCartPanel(); });
+        }
+
+        // Add-to-cart from product grid
+        document.querySelectorAll('.add-cart-form').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var btn = form.querySelector('button'), orig = btn.innerHTML;
+                btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><polyline points="20 6 9 17 4 12"/></svg> Added!'; btn.disabled = true; btn.style.background = '#047857';
+                fetch(form.action, { method: 'POST', body: new FormData(form), redirect: 'manual' }).then(function () {
+                    refreshCartPanel(); openCart();
+                    setTimeout(function () { btn.innerHTML = orig; btn.disabled = false; btn.style.background = ''; lucide.createIcons(); }, 1500);
+                }).catch(function () { btn.innerHTML = orig; btn.disabled = false; btn.style.background = ''; openCart(); lucide.createIcons(); });
+            });
+        });
+
+        // Review Modal Logic
+        function openReviewModal(pid, pname) {
+            var overlay = document.getElementById('reviewOverlay');
+            var modal = document.getElementById('reviewModal');
+            if(!overlay || !modal) return;
+            
+            document.getElementById('reviewProductId').value = pid;
+            document.getElementById('reviewProductName').textContent = pname;
+            document.getElementById('reviewRatingVal').value = '';
+            document.querySelectorAll('#starRating span').forEach(function(s) { s.style.color = '#cbd5e1'; });
+            document.querySelector('#reviewModal textarea[name="comment"]').value = '';
+            
+            overlay.classList.add('open');
+            modal.classList.add('open');
+        }
+        
+        function closeReviewModal() {
+            var overlay = document.getElementById('reviewOverlay');
+            var modal = document.getElementById('reviewModal');
+            if(overlay) overlay.classList.remove('open');
+            if(modal) modal.classList.remove('open');
+        }
+        
+        var starContainer = document.getElementById('starRating');
+        if (starContainer) {
+            starContainer.addEventListener('click', function(e) {
+                if (e.target.tagName === 'SPAN') {
+                    var val = parseInt(e.target.getAttribute('data-val'));
+                    document.getElementById('reviewRatingVal').value = val;
+                    document.querySelectorAll('#starRating span').forEach(function(s) {
+                        if (parseInt(s.getAttribute('data-val')) <= val) {
+                            s.style.color = '#fbbf24';
+                        } else {
+                            s.style.color = '#cbd5e1';
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

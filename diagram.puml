@@ -1,0 +1,142 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+skinparam shadowing false
+title Grocery Management System - Domain Class Diagram
+
+abstract class User {
+  - userId: String
+  - name: String
+  - email: String
+  - password: String
+  + getUserId(): String
+  + getName(): String
+  + getEmail(): String
+  + getPassword(): String
+  + setUserId(userId: String): void
+  + setName(name: String): void
+  + setEmail(email: String): void
+  + setPassword(password: String): void
+  + {abstract} getRoleLabel(): String
+}
+
+class Admin {
+  - roleName: String
+  + getRoleName(): String
+  + setRoleName(roleName: String): void
+  + getRoleLabel(): String
+}
+
+class Customer {
+  - address: String
+  - phone: String
+  + getAddress(): String
+  + setAddress(address: String): void
+  + getPhone(): String
+  + setPhone(phone: String): void
+  + getCart(): Cart
+  + setCart(cart: Cart): void
+  + getOrders(): List<Order>
+  + getReviews(): List<Review>
+  + getRoleLabel(): String
+}
+
+class Product {
+  - productId: String
+  - name: String
+  - price: double
+  - quantity: int
+  - imageUrl: String
+  + getProductId(): String
+  + setProductId(productId: String): void
+  + getName(): String
+  + setName(name: String): void
+  + getPrice(): double
+  + setPrice(price: double): void
+  + getQuantity(): int
+  + setQuantity(quantity: int): void
+  + getImageUrl(): String
+  + setImageUrl(imageUrl: String): void
+  + getReviews(): List<Review>
+  + getAverageRating(): double
+}
+
+class Cart {
+  - cartId: String
+  + getCartId(): String
+  + setCartId(cartId: String): void
+  + getCustomer(): Customer
+  + setCustomer(customer: Customer): void
+  + getItems(): List<CartItem>
+  + setItems(items: List<CartItem>): void
+  + addItem(product: Product, qty: int): void
+  + removeItem(product: Product): void
+  + calculateTotal(): double
+}
+
+class CartItem {
+  - cartItemId: Long
+  - quantity: int
+  + getCartItemId(): Long
+  + getCart(): Cart
+  + setCart(cart: Cart): void
+  + getProduct(): Product
+  + setProduct(product: Product): void
+  + getQuantity(): int
+  + setQuantity(quantity: int): void
+  + getLineTotal(): double
+}
+
+class Order {
+  - orderId: String
+  - cartId: String
+  - date: String
+  - totalAmount: double
+  - summary: String
+  + getOrderId(): String
+  + setOrderId(orderId: String): void
+  + getCartId(): String
+  + setCartId(cartId: String): void
+  + getCustomer(): Customer
+  + setCustomer(customer: Customer): void
+  + getDate(): String
+  + setDate(date: String): void
+  + getTotalAmount(): double
+  + setTotalAmount(totalAmount: double): void
+  + getSummary(): String
+  + setSummary(summary: String): void
+  + generateOrderSummary(): String
+}
+
+class Review {
+  - reviewId: String
+  - rating: int
+  - comment: String
+  - createdAt: String
+  + getReviewId(): String
+  + setReviewId(reviewId: String): void
+  + getProduct(): Product
+  + setProduct(product: Product): void
+  + getCustomer(): Customer
+  + setCustomer(customer: Customer): void
+  + getRating(): int
+  + setRating(rating: int): void
+  + getComment(): String
+  + setComment(comment: String): void
+  + getCreatedAt(): String
+  + setCreatedAt(createdAt: String): void
+}
+
+User <|-- Admin
+User <|-- Customer
+
+Customer "1" -- "1" Cart : owns >
+Customer "1" -- "0..*" Order : places >
+Customer "1" -- "0..*" Review : writes >
+
+Cart "1" *-- "0..*" CartItem : contains >
+CartItem "0..*" -- "1" Product : references >
+
+Product "1" -- "0..*" Review : has >
+
+@enduml

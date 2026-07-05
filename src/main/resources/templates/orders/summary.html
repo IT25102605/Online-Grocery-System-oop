@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Order Summary — FreshCart</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+
+<!-- ADMIN VIEW -->
+<th:block th:if="${isAdmin}">
+<nav th:replace="~{fragments/layout :: adminNav}"></nav>
+<div class="admin-layout">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<main class="admin-main" style="max-width:700px">
+    <div class="card fade-in mb2">
+        <div class="card-hdr"><h2><i data-lucide="clipboard-list" class="page-icon"></i> Order <span th:text="${order.orderId}"></span></h2><span class="badge bg-g">Placed</span></div>
+        <div class="card-body">
+            <div class="prof-grid mb2">
+                <div class="prof-item"><div class="lbl">Customer</div><div class="val" th:text="${order.customer.name}"></div></div>
+                <div class="prof-item"><div class="lbl">Date</div><div class="val" th:text="${order.date}"></div></div>
+                <div class="prof-item"><div class="lbl">Cart ID</div><div class="val mono" th:text="${order.cartId}"></div></div>
+                <div class="prof-item" style="background:#ecfdf5;border-color:#a7f3d0"><div class="lbl" style="color:#059669">Total</div><div class="val" style="font-size:1.3rem;font-weight:700;color:#047857">LKR <span th:text="${#numbers.formatDecimal(order.totalAmount,1,2)}"></span></div></div>
+            </div>
+            <div class="prof-item"><div class="lbl">Summary</div><div class="val" style="white-space:pre-wrap" th:text="${order.summary}"></div></div>
+        </div>
+    </div>
+    <div class="card fade-in"><div class="card-hdr"><h2><i data-lucide="pencil" class="page-icon"></i> Edit Date</h2></div><div class="card-body">
+        <form th:action="@{|/orders/${order.orderId}/update|}" method="post">
+            <div class="fg"><label class="fl">Date</label><input name="date" th:value="${order.date}" class="fi" required></div>
+            <button type="submit" class="btn btn-p"><i data-lucide="save" class="btn-icon"></i>Update</button>
+        </form>
+    </div></div>
+</main></div>
+<div th:replace="~{fragments/layout :: lucideScript}"></div>
+</th:block>
+
+<!-- CUSTOMER VIEW -->
+<th:block th:unless="${isAdmin}">
+<nav class="nav"><div class="nav-inner">
+    <a href="/" class="nav-brand"><i data-lucide="shopping-cart" class="brand-icon"></i><span>FreshCart</span></a>
+    <div class="nav-links"><a href="/">Shop</a><a th:href="@{|/orders/customer/${userId}|}">My Orders</a><span class="muted sm" th:text="|Hi, ${userName}|"></span><a href="/logout" class="btn btn-s btn-sm">Logout</a></div>
+</div></nav>
+<div class="wrap" style="max-width:700px">
+    <div class="crumb"><a href="/">Home</a><span>/</span><a th:href="@{|/orders/customer/${userId}|}">My Orders</a><span>/</span><span th:text="${order.orderId}"></span></div>
+    <div class="card fade-in">
+        <div class="card-hdr"><h2><i data-lucide="clipboard-list" class="page-icon"></i> Order <span th:text="${order.orderId}"></span></h2><span class="badge bg-g">Placed</span></div>
+        <div class="card-body">
+            <div class="prof-grid mb2">
+                <div class="prof-item"><div class="lbl">Date</div><div class="val" th:text="${order.date}"></div></div>
+                <div class="prof-item" style="background:#ecfdf5;border-color:#a7f3d0"><div class="lbl" style="color:#059669">Total</div><div class="val" style="font-size:1.3rem;font-weight:700;color:#047857">LKR <span th:text="${#numbers.formatDecimal(order.totalAmount,1,2)}"></span></div></div>
+            </div>
+            <div class="prof-item"><div class="lbl">Items</div><div class="val" style="white-space:pre-wrap" th:text="${order.summary}"></div></div>
+        </div>
+    </div>
+    <div class="mt2"><a th:href="@{|/orders/customer/${userId}|}" class="btn btn-s"><i data-lucide="arrow-left" class="btn-icon"></i> Back to Orders</a> <a href="/" class="btn btn-o"><i data-lucide="store" class="btn-icon"></i> Continue Shopping</a></div>
+</div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+</th:block>
+
+</body></html>

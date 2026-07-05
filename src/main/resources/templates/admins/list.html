@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Admins — FreshCart Admin</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav}"></nav>
+<div class="admin-layout">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<main class="admin-main">
+    <div class="flex-row mb2">
+        <div class="page-hdr" style="margin-bottom:0"><h1><i data-lucide="shield" class="page-icon"></i> Admins</h1><p class="sub">Manage administrator accounts</p></div>
+        <a href="/admins/register" class="btn btn-p"><i data-lucide="user-plus" class="btn-icon"></i> Add Admin</a>
+    </div>
+    <div class="tbl-wrap fade-in"><table class="dt">
+        <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${admins}">
+            <td><span class="mono" th:text="${a.userId}"></span></td>
+            <td><strong th:text="${a.name}"></strong></td>
+            <td th:text="${a.email}"></td>
+            <td><span class="badge bg-b" th:text="${a.roleName}"></span></td>
+            <td><div class="tbl-actions">
+                <a th:href="@{|/admins/${a.userId}/edit|}" class="btn btn-s btn-sm"><i data-lucide="pencil" class="btn-icon"></i>Edit</a>
+                <form th:action="@{|/admins/${a.userId}/delete|}" method="post" class="inline"><button type="submit" class="btn btn-d btn-sm"><i data-lucide="trash-2" class="btn-icon"></i>Delete</button></form>
+            </div></td>
+        </tr></tbody>
+    </table></div>
+</main></div>
+<div th:replace="~{fragments/layout :: lucideScript}"></div>
+</body></html>

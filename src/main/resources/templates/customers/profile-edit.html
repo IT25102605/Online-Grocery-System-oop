@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Edit Profile - FreshCart</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<nav class="nav"><div class="nav-inner">
+    <a href="/" class="nav-brand"><i data-lucide="shopping-cart" class="brand-icon"></i><span>FreshCart</span></a>
+    <div class="nav-links"><a href="/">Shop</a><a href="/customers/profile" class="active">My Profile</a><a th:href="@{|/cart/${customer.userId}|}"><i data-lucide="shopping-cart" style="width:14px;height:14px;margin-right:3px;vertical-align:-2px"></i> Cart</a><a th:href="@{|/orders/customer/${customer.userId}|}">My Orders</a><a href="/logout" class="btn btn-s btn-sm">Logout</a></div>
+</div></nav>
+<div class="wrap">
+    <div class="auth-card card fade-in" style="max-width:520px;margin:2rem auto"><div class="card-body">
+        <div class="auth-hdr"><h1><i data-lucide="pencil" class="page-icon"></i> Edit Profile</h1><p>Update your username and password</p></div>
+        <div th:if="${error}" class="alert alert-err"><i data-lucide="alert-triangle" style="width:16px;height:16px;flex-shrink:0"></i> <span th:text="${error}"></span></div>
+        <form action="/customers/profile/edit" method="post">
+            <div class="fg"><label class="fl">Username</label><input name="name" th:value="${customer.name}" class="fi" required></div>
+            <div class="fg"><label class="fl">Email</label><input type="email" th:value="${customer.email}" class="fi" readonly></div>
+            <div class="fg"><label class="fl">New Password</label><input name="password" type="password" class="fi" placeholder="Leave blank to keep current password"></div>
+            <div class="flex gap-s"><button type="submit" class="btn btn-p btn-lg" style="flex:1"><i data-lucide="save" class="btn-icon"></i> Save</button><a href="/customers/profile" class="btn btn-s btn-lg">Cancel</a></div>
+        </form>
+    </div></div>
+</div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+</body></html>

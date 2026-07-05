@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Cart — FreshCart</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<nav class="nav"><div class="nav-inner">
+    <a href="/" class="nav-brand"><i data-lucide="shopping-cart" class="brand-icon"></i><span>FreshCart</span></a>
+    <div class="nav-links"><a href="/">Shop</a><a th:href="@{|/cart/${customer.userId}|}" class="active"><i data-lucide="shopping-cart" style="width:14px;height:14px;margin-right:3px;vertical-align:-2px"></i> Cart</a><a th:href="@{|/orders/customer/${customer.userId}|}">My Orders</a><a href="/logout" class="btn btn-s btn-sm">Logout</a></div>
+</div></nav>
+<div class="wrap">
+    <div class="crumb"><a href="/">Home</a><span>/</span><span>Cart</span></div>
+    <div class="flex-row mb2">
+        <div class="page-hdr" style="margin-bottom:0"><h1><i data-lucide="shopping-cart" class="page-icon"></i> Shopping Cart</h1><p class="sub" th:text="|Cart for ${customer.name}|"></p></div>
+        <div class="flex gap-s">
+            <a th:href="@{|/cart/${customer.userId}/add|}" class="btn btn-p"><i data-lucide="plus" class="btn-icon"></i> Add Item</a>
+            <a th:href="@{|/orders/place/${customer.userId}|}" class="btn btn-ok"><i data-lucide="check" class="btn-icon"></i> Place Order</a>
+        </div>
+    </div>
+    <div class="tbl-wrap fade-in">
+        <table class="dt">
+            <thead><tr><th>Product</th><th>Unit Price</th><th>Qty</th><th>Total</th><th>Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="i : ${cart.items}">
+                <td><strong th:text="${i.product.name}"></strong></td>
+                <td>LKR <span th:text="${#numbers.formatDecimal(i.product.price,1,2)}"></span></td>
+                <td><form th:action="@{|/cart/${customer.userId}/update|}" method="post" class="flex gap-s">
+                    <input type="hidden" name="productId" th:value="${i.product.productId}">
+                    <input type="number" name="qty" th:value="${i.quantity}" min="0" class="fi" style="width:70px;padding:6px 8px">
+                    <button type="submit" class="btn btn-s btn-sm"><i data-lucide="refresh-cw" class="btn-icon"></i>Update</button>
+                </form></td>
+                <td><strong>LKR <span th:text="${#numbers.formatDecimal(i.lineTotal,1,2)}"></span></strong></td>
+                <td><form th:action="@{|/cart/${customer.userId}/remove|}" method="post" class="inline">
+                    <input type="hidden" name="productId" th:value="${i.product.productId}">
+                    <button type="submit" class="btn btn-d btn-sm"><i data-lucide="trash-2" class="btn-icon"></i>Remove</button>
+                </form></td>
+            </tr>
+            <tr th:if="${cart.items.isEmpty()}"><td colspan="5"><div class="empty"><div class="icon"><i data-lucide="shopping-cart" style="width:48px;height:48px;opacity:.4"></i></div><p>Your cart is empty. <a href="/">Browse products</a></p></div></td></tr>
+            </tbody>
+        </table>
+        <div class="cart-bar" th:if="${!cart.items.isEmpty()}">
+            <form th:action="@{|/cart/${customer.userId}/clear|}" method="post" class="inline"><button type="submit" class="btn btn-s btn-sm"><i data-lucide="trash" class="btn-icon"></i>Clear Cart</button></form>
+            <div><span class="muted fw6">Total: </span><span class="total">LKR <span th:text="${#numbers.formatDecimal(total,1,2)}"></span></span></div>
+        </div>
+    </div>
+</div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+</body></html>

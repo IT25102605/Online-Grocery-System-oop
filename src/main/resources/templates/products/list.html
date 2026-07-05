@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Products — FreshCart Admin</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav}"></nav>
+<div class="admin-layout">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<main class="admin-main">
+    <div class="flex-row mb2">
+        <div class="page-hdr" style="margin-bottom:0"><h1><i data-lucide="package" class="page-icon"></i> Products</h1><p class="sub">Manage products and stock levels</p></div>
+        <a href="/products/add" class="btn btn-p"><i data-lucide="plus" class="btn-icon"></i> Add Product</a>
+    </div>
+    <div class="tbl-wrap fade-in"><table class="dt">
+        <thead><tr><th>Image</th><th>ID</th><th>Name</th><th>Price</th><th>Stock</th><th>Rating</th><th>Actions</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${products}">
+            <td><img th:src="${p.imageUrl != null and !p.imageUrl.isEmpty()} ? ${p.imageUrl} : 'https://placehold.co/60x40/e2e8f0/94a3b8?text=N/A'" style="width:60px;height:40px;object-fit:cover;border-radius:6px"></td>
+            <td><span class="mono" th:text="${p.productId}"></span></td>
+            <td><strong th:text="${p.name}"></strong></td>
+            <td th:text="${#numbers.formatDecimal(p.price,1,2)}"></td>
+            <td><span th:if="${p.quantity>20}" class="badge bg-g" th:text="|In Stock (${p.quantity})|"></span>
+                <span th:if="${p.quantity>0 and p.quantity<=20}" class="badge bg-a" th:text="|Low (${p.quantity})|"></span>
+                <span th:if="${p.quantity==0}" class="badge bg-r">Out of Stock</span></td>
+            <td><span class="stars" th:text="${#numbers.formatDecimal(p.averageRating,1,1)}"></span><span class="muted sm"> /5</span></td>
+            <td><div class="tbl-actions">
+                <a th:href="@{|/products/${p.productId}/edit|}" class="btn btn-s btn-sm"><i data-lucide="pencil" class="btn-icon"></i>Edit</a>
+                <a th:href="@{|/reviews/product/${p.productId}|}" class="btn btn-o btn-sm"><i data-lucide="star" class="btn-icon"></i>Reviews</a>
+                <form th:action="@{|/products/${p.productId}/delete|}" method="post" class="inline"><button type="submit" class="btn btn-d btn-sm"><i data-lucide="trash-2" class="btn-icon"></i>Delete</button></form>
+            </div></td>
+        </tr></tbody>
+    </table></div>
+</main></div>
+<div th:replace="~{fragments/layout :: lucideScript}"></div>
+</body></html>

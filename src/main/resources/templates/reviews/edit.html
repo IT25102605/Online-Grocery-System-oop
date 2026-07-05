@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Edit Review — FreshCart</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<nav th:replace="~{fragments/layout :: adminNav}"></nav>
+<div class="admin-layout">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<main class="admin-main" style="display:flex;align-items:center;justify-content:center">
+<div class="auth-card card fade-in" style="max-width:500px;width:100%"><div class="card-body">
+    <div class="auth-hdr"><h1><i data-lucide="pencil" class="page-icon"></i> Edit Review</h1><p>Update <strong th:text="${review.reviewId}"></strong></p></div>
+    <form th:action="@{|/reviews/${review.reviewId}/edit|}" method="post">
+        <div class="fg"><label class="fl">Rating (1–5)</label><input name="rating" type="number" min="1" max="5" th:value="${review.rating}" class="fi" required></div>
+        <div class="fg"><label class="fl">Comment</label><textarea name="comment" class="ft" rows="3" th:text="${review.comment}"></textarea></div>
+        <div class="flex gap-s"><button type="submit" class="btn btn-p btn-lg" style="flex:1"><i data-lucide="save" class="btn-icon"></i> Save</button><a href="/reviews" class="btn btn-s btn-lg">Cancel</a></div>
+    </form>
+</div></div>
+</main></div>
+<div th:replace="~{fragments/layout :: lucideScript}"></div>
+</body></html>
